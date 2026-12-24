@@ -1,6 +1,6 @@
 """Side-by-side test app: the paper's robot and ours on the same ground, in the browser.
 
-    python app.py
+    python -m ballbot.app
 
 One thread owns both simulations and all drawing; web requests only leave commands in a queue.
 """
@@ -23,11 +23,12 @@ import numpy as np
 import torch
 from PIL import Image
 
-import ballbot_env
-import look
-from ballbot_env import Ballbot
-from demo import follow
-from evaluate import PUSH_AT, load_agent
+from .. import ballbot_env
+from ..ballbot_env import Ballbot
+from ..demo import follow
+from ..evaluate import PUSH_AT, load_agent
+from ..paths import RESULTS, ROOT
+from . import look
 
 HERE = Path(__file__).resolve().parent
 PORT = 8017  # 8000 is a common port, other programs use it
@@ -169,7 +170,7 @@ class Checks:
         if self.process is None or self.process.poll() is not None:
             self.lines = []
             self.process = subprocess.Popen([sys.executable, "-m", "pytest", "-v", "--tb=line", "-p", "no:cacheprovider", "tests"],
-                                            cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                                            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             threading.Thread(target=lambda p, out: [out.append(x.rstrip()) for x in p.stdout],
                              args=(self.process, self.lines), daemon=True).start()
 
@@ -203,7 +204,7 @@ class Web(BaseHTTPRequestHandler):
         elif path == "checks":
             self.send(checks.report())
         elif path == "data":
-            self.send((HERE / "results/data.json").read_bytes())
+            self.send((RESULTS / "data.json").read_bytes())
         elif path in FONTS:
             self.send((HERE / path).read_bytes(), "font/woff2")
         else:
@@ -221,7 +222,7 @@ class Web(BaseHTTPRequestHandler):
         pass
 
 
-if __name__ == "__main__":
+def main():
     torch.set_num_threads(1)  # faster for networks this small
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Web)
     threading.Thread(target=server.serve_forever, daemon=True).start()

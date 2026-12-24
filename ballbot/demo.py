@@ -1,9 +1,9 @@
 """Live demo: steer the robot with the arrow keys, push it with the space bar.
 
-    python demo.py --agent ours_s0
-    python demo.py --agent authors                      the paper's agent (cannot be steered)
-    python demo.py --agent authors --stock-physics      why the wheel fix is needed
-    python demo.py --agent ours_s0 --push 30 --save results/push.gif
+    python -m ballbot.demo --agent ours_s0
+    python -m ballbot.demo --agent authors                      the paper's agent (cannot be steered)
+    python -m ballbot.demo --agent authors --stock-physics      why the wheel fix is needed
+    python -m ballbot.demo --agent ours_s0 --push 30 --save results/push.gif
 """
 import argparse
 import time
@@ -12,9 +12,9 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 
-import omniwheel_fix
-from ballbot_env import Ballbot
-from evaluate import PUSH_AT, load_agent
+from . import omniwheel_fix
+from .ballbot_env import Ballbot
+from .evaluate import PUSH_AT, load_agent
 
 ARROWS = {262: 0, 265: 90, 263: 180, 264: 270}  # key code -> direction in degrees
 SPACE = 32

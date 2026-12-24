@@ -11,17 +11,14 @@ import ctypes
 import functools
 import sys
 import types
-from pathlib import Path
 
 import gymnasium as gym
 import mujoco
 import numpy as np
 
-import omniwheel_fix
-import terrain_noise
+from . import omniwheel_fix, terrain_noise
+from .paths import OFFICIAL
 
-HERE = Path(__file__).resolve().parent
-OFFICIAL = HERE / "official"
 sys.path[:0] = [str(OFFICIAL), str(OFFICIAL / "ballbotgym")]
 sys.modules.setdefault("noise", types.SimpleNamespace(snoise2=None))  # replaced by terrain_noise
 

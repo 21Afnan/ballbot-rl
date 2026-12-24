@@ -4,7 +4,8 @@ import json
 
 import numpy as np
 
-from plots import FINAL, RESULTS, STAGE_1, mean, rows, seeds
+from ..paths import MODELS, RAW, RESULTS
+from .plots import FINAL, STAGE_1, mean, rows, seeds
 
 
 def table(folder, recipes):
@@ -21,7 +22,7 @@ def table(folder, recipes):
 def directions(kind):
     out = {}
     for name, angle in (("ahead", 90.0), ("right", 0.0), ("left", 180.0), ("back", 270.0)):
-        files = [RESULTS / FINAL / f"{kind}_s{s}_real_False_perlin_0.0_{angle}_4000.csv" for s in range(6)]
+        files = [RAW / FINAL / f"{kind}_s{s}_real_False_perlin_0.0_{angle}_4000.csv" for s in range(6)]
         data = [r for f in files for r in csv.DictReader(open(f))]
         assert len(data) == 240
         out[name] = round(100 * mean(data, "survived"), 1)
@@ -37,13 +38,13 @@ def still_up(recipe):
 
 
 def turning(name):
-    data = np.load(RESULTS / "spin.npz")
+    data = np.load(RAW / "spin.npz")
     runs = [data[k] for k in data.files if k.startswith(name + "/")]
     return [dict(fell=len(r) < 4000, turn=[round(float(x), 1) for x in r[::50]] + [round(float(r[-1]), 1)], end=len(r) * 0.002) for r in runs]
 
 
 def practice(name):
-    data = [r for r in csv.DictReader(open(RESULTS / name / "progress.csv")) if r["rollout/ep_len_mean"]][::3]
+    data = [r for r in csv.DictReader(open(MODELS / name / "progress.csv")) if r["rollout/ep_len_mean"]][::3]
     return [[round(float(r["time/total_timesteps"]) / 1e6, 3), round(float(r["rollout/ep_len_mean"]))] for r in data]
 
 

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" role="img" aria-label="Ballbot RL: a robot balancing on a ball, driving over uneven ground without cameras">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#062e2d"/><stop offset="1" stop-color="#0b6e69"/></linearGradient>
+<linearGradient id="body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffc55c"/><stop offset="1" stop-color="#d98e04"/></linearGradient>
+<clipPath id="frame"><rect width="1200" height="340" rx="18"/></clipPath>
+<clipPath id="ball"><circle r="34"/></clipPath>
+</defs>
+<style>
+text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.far{animation:far 24s linear infinite} .near{animation:near 8s linear infinite}
+.roll{animation:roll 2.6s linear infinite}
+.sway{animation:sway 3.2s ease-in-out infinite}
+.ride{animation:ride 4s ease-in-out infinite}
+.goal{animation:goal 1.6s ease-in-out infinite}
+@keyframes far{to{transform:translateX(-1200px)}}
+@keyframes near{to{transform:translateX(-600px)}}
+@keyframes roll{to{transform:rotate(360deg)}}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes ride{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
+@keyframes goal{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<g clip-path="url(#frame)">
+<rect width="1200" height="340" fill="url(#sky)"/>
+<g class="far"><path d="M0,360 L0,240.9 L20,244.5 L40,246.9 L60,248.2 L80,248.3 L100,247.5 L120,246.2 L140,244.8 L160,243.5 L180,242.5 L200,242.1 L220,242.0 L240,242.2 L260,242.2 L280,241.9 L300,240.9 L320,239.1 L340,236.4 L360,232.9 L380,229.0 L400,225.0 L420,221.5 L440,218.9 L460,217.6 L480,217.8 L500,219.5 L520,222.7 L540,226.9 L560,231.7 L580,236.5 L600,240.9 L620,244.5 L640,246.9 L660,248.2 L680,248.3 L700,247.5 L720,246.2 L740,244.8 L760,243.5 L780,242.5 L800,242.1 L820,242.0 L840,242.2 L860,242.2 L880,241.9 L900,240.9 L920,239.1 L940,236.4 L960,232.9 L980,229.0 L1000,225.0 L1020,221.5 L1040,218.9 L1060,217.6 L1080,217.8 L1100,219.5 L1120,222.7 L1140,226.9 L1160,231.7 L1180,236.5 L1200,240.9 L1220,244.5 L1240,246.9 L1260,248.2 L1280,248.3 L1300,247.5 L1320,246.2 L1340,244.8 L1360,243.5 L1380,242.5 L1400,242.1 L1420,242.0 L1440,242.2 L1460,242.2 L1480,241.9 L1500,240.9 L1520,239.1 L1540,236.4 L1560,232.9 L1580,229.0 L1600,225.0 L1620,221.5 L1640,218.9 L1660,217.6 L1680,217.8 L1700,219.5 L1720,222.7 L1740,226.9 L1760,231.7 L1780,236.5 L1800,240.9 L1820,244.5 L1840,246.9 L1860,248.2 L1880,248.3 L1900,247.5 L1920,246.2 L1940,244.8 L1960,243.5 L1980,242.5 L2000,242.1 L2020,242.0 L2040,242.2 L2060,242.2 L2080,241.9 L2100,240.9 L2120,239.1 L2140,236.4 L2160,232.9 L2180,229.0 L2200,225.0 L2220,221.5 L2240,218.9 L2260,217.6 L2280,217.8 L2300,219.5 L2320,222.7 L2340,226.9 L2360,231.7 L2380,236.5 L2400,240.9 L2400,360 Z" fill="#0a5551"/></g>
+<g class="near"><path d="M0,360 L0,292.1 L20,293.0 L40,293.5 L60,293.8 L80,293.8 L100,293.7 L120,293.4 L140,293.0 L160,292.7 L180,292.5 L200,292.4 L220,292.4 L240,292.4 L260,292.4 L280,292.4 L300,292.1 L320,291.7 L340,291.1 L360,290.3 L380,289.4 L400,288.5 L420,287.7 L440,287.1 L460,286.8 L480,286.8 L500,287.2 L520,287.9 L540,288.9 L560,290.0 L580,291.1 L600,292.1 L620,293.0 L640,293.5 L660,293.8 L680,293.8 L700,293.7 L720,293.4 L740,293.0 L760,292.7 L780,292.5 L800,292.4 L820,292.4 L840,292.4 L860,292.4 L880,292.4 L900,292.1 L920,291.7 L940,291.1 L960,290.3 L980,289.4 L1000,288.5 L1020,287.7 L1040,287.1 L1060,286.8 L1080,286.8 L1100,287.2 L1120,287.9 L1140,288.9 L1160,290.0 L1180,291.1 L1200,292.1 L1220,293.0 L1240,293.5 L1260,293.8 L1280,293.8 L1300,293.7 L1320,293.4 L1340,293.0 L1360,292.7 L1380,292.5 L1400,292.4 L1420,292.4 L1440,292.4 L1460,292.4 L1480,292.4 L1500,292.1 L1520,291.7 L1540,291.1 L1560,290.3 L1580,289.4 L1600,288.5 L1620,287.7 L1640,287.1 L1660,286.8 L1680,286.8 L1700,287.2 L1720,287.9 L1740,288.9 L1760,290.0 L1780,291.1 L1800,292.1 L1820,293.0 L1840,293.5 L1860,293.8 L1880,293.8 L1900,293.7 L1920,293.4 L1940,293.0 L1960,292.7 L1980,292.5 L2000,292.4 L2020,292.4 L2040,292.4 L2060,292.4 L2080,292.4 L2100,292.1 L2120,291.7 L2140,291.1 L2160,290.3 L2180,289.4 L2200,288.5 L2220,287.7 L2240,287.1 L2260,286.8 L2280,286.8 L2300,287.2 L2320,287.9 L2340,288.9 L2360,290.0 L2380,291.1 L2400,292.1 L2400,360 Z" fill="#9fc4c4"/></g>
+<g transform="translate(950 254)"><g class="ride">
+<ellipse cy="36" rx="40" ry="5" fill="#062e2d" opacity=".35"/>
+<g class="sway">
+<path d="M-22,-46 L-44,-22 M22,-46 L44,-22" stroke="#d98e04" stroke-width="7" stroke-linecap="round"/>
+<rect x="-31" y="-150" width="62" height="104" rx="8" fill="url(#body)"/><ellipse cy="-150" rx="31" ry="8" fill="#ffd98f"/>
+<rect x="-31" y="-42" width="18" height="11" rx="5" transform="rotate(-38 -22 -36)" fill="#eaf4f3"/><rect x="13" y="-42" width="18" height="11" rx="5" transform="rotate(38 22 -36)" fill="#eaf4f3"/><rect x="-9" y="-45" width="18" height="11" rx="5" fill="#eaf4f3"/>
+</g>
+<g class="roll"><circle r="34" fill="#c8622d"/><g clip-path="url(#ball)" fill="none" stroke="#3b1a0a" stroke-width="3"><path d="M-34,0H34M0,-34V34"/><circle cx="-40" r="26"/><circle cx="40" r="26"/></g></g>
+<g class="goal" stroke="#ff6b5e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M62,-104H112M97,-119L112,-104L97,-89"/></g>
+</g></g>
+<text x="64" y="118" font-size="64" font-weight="800" fill="#fff" letter-spacing="-1.5">Ballbot RL</text>
+<text x="66" y="160" font-size="25" fill="#cfe7e5">Driving on uneven ground without cameras</text>
+<text x="66" y="194" font-size="18" fill="#ffc55c">PPO  ·  MuJoCo  ·  17 sensor values in, 3 motors out</text>
+</g></svg>

@@ -1,6 +1,6 @@
 <div align="center">
 
-# Ballbot RL: driving on uneven ground without cameras
+<img src="docs/banner.svg" width="100%" alt="Ballbot RL: driving on uneven ground without cameras">
 
 **A robot that balances on a ball, trained with PPO in MuJoCo.**<br>
 We check a published paper, find where its robot breaks, and train a camera-free one.
@@ -14,6 +14,8 @@ We check a published paper, find where its robot breaks, and train a camera-free
 <img src="docs/hero.gif" width="720" alt="Our camera-free ballbot driving over uneven ground">
 
 *Our robot, with no cameras. The red arrow is the wanted direction.*
+
+[Results](#results) · [The fix](#the-problem-we-found-and-the-fix) · [How it works](#how-it-works) · [Run it](#run-it) · [Files](#files) · [Team](#team)
 
 </div>
 
@@ -37,7 +39,7 @@ Final test: 40 terrains not used in our training or tuning, 8 seconds each, driv
 | Ours, `fast` | 0 | 240 | 92% | 80.4 | 0.15 m/s | 55% | 13% |
 | Ours, `steady` | 0 | 240 | **94%** | 79.6 | 0.11 m/s | **66%** | 10% |
 
-![Final test: stayed up, still up after a push, and speed. Each dot is one trained copy](results/comparison.png)
+![Final test: stayed up, still up after a push, and speed. Each dot is one trained copy](results/figures/comparison.png)
 
 The paper's robot keeps the higher score. When it falls, it falls late and keeps most of its points, while `fast` and `steady` nearly always fall in the first 2 seconds. Numbers for every copy, including the weak ones, are in [`results/final.md`](results/final.md).
 
@@ -67,7 +69,7 @@ Our first robots slowly turned on the ball. Their sensors gave left and right re
 </tr>
 </table>
 
-![How far one robot turned in 20 runs, before and after the fix. A cross marks a fall](results/spin.png)
+![How far one robot turned in 20 runs, before and after the fix. A cross marks a fall](results/figures/spin.png)
 
 | 20 new terrains, 6 copies, 120 runs each | Before (`robust`) | After (`own`) |
 |---|---:|---:|
@@ -106,37 +108,47 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-python app.py                    # both robots side by side, at http://localhost:8017
+python -m ballbot.app            # both robots side by side, at http://localhost:8017
 ```
 
 ![The browser app: the paper's robot and ours on the same ground](docs/app.png)
 
 ```bash
-python demo.py --agent fast_s0       # one robot: arrow keys steer, space bar pushes
-python demo.py --agent authors       # the paper's robot
-python evaluate.py --agent steady_s0 --episodes 40 --first-terrain 7000
-python -m pytest -q tests            # 20 test cases
-python plots.py                      # redraw every figure and table from the CSV files
+python -m ballbot.demo --agent fast_s0       # one robot: arrow keys steer, space bar pushes
+python -m ballbot.demo --agent authors       # the paper's robot
+python -m ballbot.evaluate --agent steady_s0 --episodes 40 --first-terrain 7000
+python -m pytest -q tests                    # 20 test cases
+python -m ballbot.analysis.plots             # redraw every figure and table from the CSV files
 
-bash run_all.sh                      # train and test stage 1 (several hours)
-bash run_stage2.sh                   # train stage 2 and run the final test
+bash scripts/run_all.sh                      # train and test stage 1 (several hours)
+bash scripts/run_stage2.sh                   # train stage 2 and run the final test
 ```
 
-Trained models are included, so you can skip training. On a Linux server without a screen, install `libegl1` and set `MUJOCO_GL=egl`. `demo.py` then needs `--save file.gif`.
+Trained models are included, so you can skip training. On a Linux server without a screen, install `libegl1` and set `MUJOCO_GL=egl`. The demo then needs `--save file.gif`.
 
 ## Files
 
-| Path | What it does |
-|---|---|
-| `ballbot_env.py` | The environment: the author's simulation plus pushes, any direction, optional cameras and the own-front fix |
-| `omniwheel_fix.py` | Applies the author's MuJoCo patch from Python, so MuJoCo needs no rebuild |
-| `terrain_noise.py` | Terrain generator in NumPy. The original needs a C compiler |
-| `train.py`, `evaluate.py` | PPO training, and testing with one CSV per condition |
-| `app.py`, `demo.py` | The browser app and the single-robot viewer |
-| `plots.py`, `make_data.py`, `spin.py` | Figures, tables and the turning measurement |
-| `results/` | Trained models, training logs, raw test CSVs and figures |
-| `tests/` | 20 test cases for physics, terrain, sensors, reward and pushes |
-| `official/` | The author's code, unmodified |
+```text
+ballbot-rl/
+├── ballbot/                 the Python package
+│   ├── ballbot_env.py       environment: pushes, any direction, the own-front fix
+│   ├── omniwheel_fix.py     the author's MuJoCo patch, applied without a rebuild
+│   ├── terrain_noise.py     terrain generator in NumPy, no C compiler
+│   ├── train.py             PPO training
+│   ├── evaluate.py          tests one robot, writes one CSV per condition
+│   ├── demo.py              live window or GIF of one robot
+│   ├── app/                 side-by-side browser app
+│   └── analysis/            figures, tables and the turning measurement
+├── scripts/                 full training and test runs
+├── results/
+│   ├── final.md, stage1.md  every trained copy, one line each
+│   ├── figures/             all charts
+│   ├── models/              27 trained robots with their training logs
+│   └── raw/                 raw test CSVs behind every number
+├── tests/                   20 test cases
+├── docs/                    images for this page
+└── official/                the paper author's code, unmodified
+```
 
 ## What is ours
 
@@ -163,7 +175,16 @@ Trained models are included, so you can skip training. On a Linux server without
 
 ## Team
 
-Salman Khan, Usama Shahid, Hina Tanveer, Afnan and Dure Adan. Semester project in Reinforcement Learning, BS Artificial Intelligence.
+Semester project in Reinforcement Learning, BS Artificial Intelligence.
+
+<table>
+<tr>
+<td align="center" width="200"><a href="https://github.com/21Afnan"><img src="https://github.com/21Afnan.png?size=160" width="80" alt="Afnan Shoukat on GitHub"></a><br><b>Afnan Shoukat</b><br><a href="https://github.com/21Afnan">GitHub</a> · <a href="https://www.linkedin.com/in/afnanshoukat">LinkedIn</a></td>
+<td align="center" width="200"><a href="https://github.com/fewgets"><img src="https://github.com/fewgets.png?size=160" width="80" alt="Usama Shahid on GitHub"></a><br><b>Usama Shahid</b><br><a href="https://github.com/fewgets">GitHub</a> · <a href="https://www.linkedin.com/in/-usamashahid/">LinkedIn</a></td>
+</tr>
+</table>
+
+With **Salman Khan**, **Hina Tanveer** and **Dure Adan**.
 
 ## Citation
 

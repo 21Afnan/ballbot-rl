@@ -4,4 +4,4 @@ __pycache__/
 .venv/
 venv/
 # training checkpoints; the final model.zip files are kept
-results/**/at_*_steps.zip
+results/models/**/at_*_steps.zip

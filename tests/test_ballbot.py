@@ -8,9 +8,8 @@ import quaternion
 from scipy.linalg import logm
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import ballbot_env as b  # noqa: E402
-import omniwheel_fix  # noqa: E402
-import terrain_noise  # noqa: E402
+from ballbot import ballbot_env as b  # noqa: E402
+from ballbot import omniwheel_fix, terrain_noise  # noqa: E402
 
 ZERO = np.zeros(3, np.float32)
 TERRAIN = [5000]
@@ -230,7 +229,7 @@ def test_same_seed_same_episode():
 # --- agents ----------------------------------------------------------------
 
 def test_authors_agent_drives_on_unseen_terrain():
-    from evaluate import episode, load_agent
+    from ballbot.evaluate import episode, load_agent
     model, sensors = load_agent("authors")
     e = b.Ballbot(max_steps=1500, **sensors)
     r = episode(model, e, 0)

@@ -3,8 +3,8 @@
 | Material | Where | Licence |
 |---|---|---|
 | [OpenBallBot-RL](https://github.com/salehiac/OpenBallBot-RL) by Achkan Salehi, commit `0f4c370`, copied unmodified except that the `images/` folder is left out | `official/` | Apache 2.0, see `official/LICENSE` |
-| [`noise`](https://pypi.org/project/noise/) by Casey Duncan: simplex tables and formulas, ported to NumPy | `terrain_noise.py` | MIT, below |
-| Inter, Plus Jakarta Sans and Geist Mono fonts | `fonts/` | SIL Open Font License 1.1 |
+| [`noise`](https://pypi.org/project/noise/) by Casey Duncan: simplex tables and formulas, ported to NumPy | `ballbot/terrain_noise.py` | MIT, below |
+| Inter, Plus Jakarta Sans and Geist Mono fonts | `ballbot/app/fonts/` | SIL Open Font License 1.1 |
 
 ## MIT licence of `noise`
 

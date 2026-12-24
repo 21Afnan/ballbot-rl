@@ -3,21 +3,20 @@
 Our agents never trained on these. The authors' agent drew its training terrains from seeds
 0 to 9,999, so it may have seen some of them, which can only help it.
 
-    python evaluate.py --agent authors --cameras frozen
-    python evaluate.py --agent ours_s0 --push 40
+    python -m ballbot.evaluate --agent authors --cameras frozen
+    python -m ballbot.evaluate --agent ours_s0 --push 40
 """
 import argparse
 import csv
-from pathlib import Path
 
 import numpy as np
 import torch
 from stable_baselines3 import PPO
 
-import omniwheel_fix
-from ballbot_env import Ballbot, load_authors_policy
+from . import omniwheel_fix
+from .ballbot_env import Ballbot, load_authors_policy
+from .paths import MODELS, RAW
 
-RESULTS = Path(__file__).resolve().parent / "results"
 # Training uses terrain seeds 0 to 59. Others, 20 each:
 #   5000: first tests (also used while finding the spinning problem)
 #   4000: choosing between recipes
@@ -30,7 +29,7 @@ def load_agent(name):
     """Returns (model, environment settings the model needs)."""
     if name == "authors":
         return load_authors_policy(), dict(cameras=True, fixed_wheels=False)
-    path = RESULTS / name  # a run folder, or one saved step such as ours_s0/at_1000000_steps
+    path = MODELS / name  # a run folder, or one saved step such as ours_s0/at_1000000_steps
     model = PPO.load(path / "model" if path.is_dir() else path, device="cpu")
     return model, model.sensors
 
@@ -59,7 +58,7 @@ def episode(model, env, number, cameras="real", push=0.0, goal=None, first=TEST_
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--agent", default="authors", help="'authors' or a folder in results/")
+    p.add_argument("--agent", default="authors", help="'authors' or a folder in results/models/")
     p.add_argument("--cameras", choices=["real", "frozen", "zero"], default="real")
     p.add_argument("--stock-physics", action="store_true", help="without the omniwheel fix")
     p.add_argument("--terrain", choices=["perlin", "flat"], default="perlin")
@@ -80,7 +79,7 @@ def main():
                                                     a.first_terrain)}
             for i in range(a.episodes)]
     env.close()
-    path = RESULTS / ("eval" if a.first_terrain == TEST_TERRAIN else f"eval_{a.first_terrain}") / ("_".join(str(v) for v in condition.values()).replace("/", "-") + ".csv")
+    path = RAW / ("eval" if a.first_terrain == TEST_TERRAIN else f"eval_{a.first_terrain}") / ("_".join(str(v) for v in condition.values()).replace("/", "-") + ".csv")
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, rows[0])

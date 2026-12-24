@@ -1,17 +1,18 @@
-"""How far each robot turns on the spot during an episode. Saves results/spin.npz for plots.py.
+"""How far each robot turns on the spot during an episode. Saves results/raw/spin.npz for plots.py.
 
-    python spin.py robust_s1 own_s1
+    python -m ballbot.analysis.spin robust_s1 own_s1
 """
 import sys
 
 import numpy as np
 import torch
 
-from ballbot_env import Ballbot
-from evaluate import RESULTS, TEST_TERRAIN, load_agent
+from ..ballbot_env import Ballbot
+from ..evaluate import TEST_TERRAIN, load_agent
+from ..paths import RAW
 
 torch.set_num_threads(1)
-out = dict(np.load(RESULTS / "spin.npz")) if (RESULTS / "spin.npz").exists() else {}
+out = dict(np.load(RAW / "spin.npz")) if (RAW / "spin.npz").exists() else {}
 for name in sys.argv[1:]:
     model, sensors = load_agent(name)
     env = Ballbot(max_steps=4000, **sensors)
@@ -26,4 +27,4 @@ for name in sys.argv[1:]:
             heading.append(np.arctan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)))
         out[f"{name}/{ep}"] = np.degrees(np.unwrap(heading)).astype(np.float32)
     print(name, "done")
-np.savez_compressed(RESULTS / "spin.npz", **out)
+np.savez_compressed(RAW / "spin.npz", **out)

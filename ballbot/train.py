@@ -1,10 +1,9 @@
 """Train our camera-free ballbot agent with PPO on a laptop CPU.
 
-    python train.py --name ours --push 40 --random-goal --seed 0
+    python -m ballbot.train --name ours --push 40 --random-goal --seed 0
 """
 import argparse
 import math
-from pathlib import Path
 
 import torch
 from stable_baselines3 import PPO
@@ -12,9 +11,9 @@ from stable_baselines3.common.callbacks import CheckpointCallback
 from stable_baselines3.common.logger import configure
 from stable_baselines3.common.vec_env import DummyVecEnv, VecMonitor
 
-from ballbot_env import Ballbot
+from .ballbot_env import Ballbot
+from .paths import MODELS
 
-RESULTS = Path(__file__).resolve().parent / "results"
 TRAIN_TERRAINS = range(60)  # evaluate.py uses seeds from 5000 up, never seen in training
 
 
@@ -30,7 +29,7 @@ def main():
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--normalize-advantage", action="store_true")
     p.add_argument("--gamma", type=float, default=0.99, help="0.99 looks about 0.2 s ahead, 0.998 about 1 s")
-    p.add_argument("--start-from", help="second stage: continue from this folder in results/, for example own_s0")
+    p.add_argument("--start-from", help="second stage: continue from this folder in results/models/, for example own_s0")
     p.add_argument("--std", type=float, help="second stage: reset the random part of the actions to this size")
     p.add_argument("--seed", type=int, default=0)
     a = p.parse_args()
@@ -46,11 +45,11 @@ def main():
                 policy_kwargs=dict(activation_fn=torch.nn.LeakyReLU, net_arch=dict(pi=[128] * 4, vf=[128] * 4),
                                    optimizer_class=torch.optim.AdamW, optimizer_kwargs={"weight_decay": 0.01}))
     if a.start_from:
-        model.policy.load_state_dict(PPO.load(RESULTS / a.start_from / "model", device="cpu").policy.state_dict())
+        model.policy.load_state_dict(PPO.load(MODELS / a.start_from / "model", device="cpu").policy.state_dict())
     if a.std:
         torch.nn.init.constant_(model.policy.log_std, math.log(a.std))
     model.sensors = sensors  # saved with the model, read back by evaluate.py and demo.py
-    out = RESULTS / f"{a.name}_s{a.seed}"
+    out = MODELS / f"{a.name}_s{a.seed}"
     model.set_logger(configure(str(out), ["csv"]))
     model.learn(int(a.steps), callback=CheckpointCallback(20_000, str(out), "at"))  # every 200,000 steps
     model.save(out / "model")

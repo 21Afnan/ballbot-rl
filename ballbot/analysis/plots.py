@@ -1,13 +1,13 @@
-"""Draw every figure from the CSV files in results/. Missing runs are left out."""
+"""Draw every figure from the CSV files in results/raw/. Missing runs are left out."""
 import csv
-from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-RESULTS = Path(__file__).resolve().parent / "results"
+from ..paths import FIGURES, MODELS, RAW, RESULTS
+
 PAPER, OURS, PLAIN, STRONG = "#5b6472", "#0b7a75", "#d1495b", "#d98e04"
 RECIPES = {"own": ("Ours", OURS), "robust": ("Ours before the fix", STRONG),
            "plain": ("Ours, first try (no pushes)", PLAIN)}
@@ -22,7 +22,7 @@ FINALISTS = {"authors": ("Paper's robot (2 cameras)", PAPER), "own": ("Ours, sta
 
 
 def rows(agent, cameras="real", stock=False, terrain="perlin", push=0.0, steps=4000, folder="eval"):
-    path = RESULTS / folder / f"{agent}_{cameras}_{stock}_{terrain}_{float(push)}_90.0_{steps}.csv"
+    path = RAW / folder / f"{agent}_{cameras}_{stock}_{terrain}_{float(push)}_90.0_{steps}.csv"
     return list(csv.DictReader(open(path))) if path.exists() else []
 
 
@@ -42,7 +42,7 @@ def cameras():
                    color=[PAPER] + [PLAIN] * 3, width=0.6)
     ax.bar_label(drawn, fmt="%.0f%%", padding=3)
     ax.set(ylabel="Stayed up for 8 s (% of 20 terrains)", ylim=(0, 110), title="The paper's robot depends on its cameras")
-    fig.savefig(RESULTS / "cameras.png")
+    fig.savefig(FIGURES / "cameras.png")
 
 
 def share_up(agent, push=0, folder=FINAL):
@@ -62,7 +62,7 @@ def pushes():
     ax.set(xlabel="Push (newtons, for 0.1 s)", ylabel="Still up at 4 s (%)", ylim=(-3, 105), xticks=force,
            title="One push after 2 seconds")
     ax.legend(frameon=False, fontsize=12, loc="lower left")
-    fig.savefig(RESULTS / "pushes.png")
+    fig.savefig(FIGURES / "pushes.png")
 
 
 def comparison():
@@ -83,7 +83,7 @@ def comparison():
         ax.set_xticks(range(len(FINALISTS)), ["Paper's\nrobot", "Ours,\nstage 1", "Ours,\nfast", "Ours,\nsteady"], fontsize=12)
         ax.set_title(title)
         ax.margins(y=0.14)
-    fig.savefig(RESULTS / "comparison.png")
+    fig.savefig(FIGURES / "comparison.png")
 
 
 def staying_up():
@@ -99,11 +99,11 @@ def staying_up():
                     color=RECIPES[recipe][1], fontsize=13)
     ax.set(xlabel="Time (s)", ylabel="Still up (% of runs)", xlim=(0, 8), ylim=(0, 105),
            title="Who is still up, second by second")
-    fig.savefig(RESULTS / "staying_up.png")
+    fig.savefig(FIGURES / "staying_up.png")
 
 
 def spin():
-    path = RESULTS / "spin.npz"
+    path = RAW / "spin.npz"
     if not path.exists():
         return
     data = np.load(path)
@@ -119,14 +119,14 @@ def spin():
     axes[0].set_ylabel("How far it has turned (degrees)")
     axes[1].plot([], [], "x", color="black", ms=9, mew=2.5, label="fell")
     axes[1].legend(frameon=False)
-    fig.savefig(RESULTS / "spin.png")
+    fig.savefig(FIGURES / "spin.png")
 
 
 def learning():
     fig, ax = plt.subplots(figsize=(7, 4))
     for recipe, (label, color) in RECIPES.items():
         for s in range(3):
-            path = RESULTS / f"{recipe}_s{s}" / "progress.csv"
+            path = MODELS / f"{recipe}_s{s}" / "progress.csv"
             if path.exists():
                 data = list(csv.DictReader(open(path)))
                 ax.plot([float(r["time/total_timesteps"]) / 1e6 for r in data],
@@ -135,7 +135,7 @@ def learning():
     ax.set(xlabel="Practice steps (millions)", ylabel="Steps before falling, while exploring",
            title="Learning to stay up")
     ax.legend(frameon=False, fontsize=11)
-    fig.savefig(RESULTS / "learning.png")
+    fig.savefig(FIGURES / "learning.png")
 
 
 def table():
