@@ -1,5 +1,7 @@
 # Third-party material
 
+The MIT licence in `LICENSE` covers our own code. It does not cover the material below, which keeps its own licence.
+
 | Material | Where | Licence |
 |---|---|---|
 | [OpenBallBot-RL](https://github.com/salehiac/OpenBallBot-RL) by Achkan Salehi, commit `0f4c370`, copied unmodified except that the `images/` folder is left out | `official/` | Apache 2.0, see `official/LICENSE` |

@@ -15,7 +15,7 @@ We check a published paper, find where its robot breaks, and train a camera-free
 
 *Our robot, with no cameras. The red arrow is the wanted direction.*
 
-[Results](#results) · [The fix](#the-problem-we-found-and-the-fix) · [How it works](#how-it-works) · [Run it](#run-it) · [Files](#files) · [Team](#team)
+[Results](#results) · [The fix](#the-problem-we-found-and-the-fix) · [How it works](#how-it-works) · [Run it](#run-it) · [Files](#files) · [Team](#team) · [Licence](#credit-and-licence)
 
 </div>
 
@@ -187,9 +187,12 @@ Semester project in Reinforcement Learning, BS Artificial Intelligence.
 </tr>
 </table>
 
-## Citation
+## Credit and licence
 
-If you use this work, please cite the original paper:
+**The original paper.** This project builds on work by Achkan Salehi: [*Reinforcement Learning for Ballbot Navigation in Uneven Terrain*](https://arxiv.org/abs/2505.18417) (2025). If you use this project in a report or paper, please cite it.
+
+<details>
+<summary>Copy the citation (BibTeX, for LaTeX users)</summary>
 
 ```bibtex
 @misc{salehi2025reinforcementlearningballbotnavigation,
@@ -203,4 +206,8 @@ If you use this work, please cite the original paper:
 }
 ```
 
-Licences of the included third-party material are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+</details>
+
+**Our code** is free to use under the [MIT licence](LICENSE).
+
+**Other people's work** keeps its own licence. The author's code in `official/` is Apache 2.0. The full list is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
