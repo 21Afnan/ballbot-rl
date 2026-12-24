@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+# training checkpoints; the final model.zip files are kept
+results/**/at_*_steps.zip

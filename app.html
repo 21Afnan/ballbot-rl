@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Ballbot test bench</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Jakarta;src:url(/fonts/jakarta.woff2);font-weight:200 800}
+@font-face{font-family:Inter;src:url(/fonts/inter.woff2);font-weight:100 900}
+@font-face{font-family:GMono;src:url(/fonts/geistmono.woff2);font-weight:100 900}
+:root{--bg:#EDF2F3;--surface:#fff;--soft:#F5F8F8;--line:rgb(16 50 52/.1);--ink:#0E1C1E;--ink2:#44565A;--ink3:#5C6E72;--ours:#0B6E69;--deep:#083B3A;--oursbg:#DDF0EE;--paper:#B4570F;--paperbg:#FBEBDD;--old:#7A4FB5;--bad:#C4320A;--badbg:#FDECE6;--ok:#067647;--shadow:0 1px 2px rgb(16 50 52/.05),0 18px 36px -22px rgb(16 50 52/.28);--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;display:flow-root;color:var(--ink);font:15px/1.45 Inter,"Segoe UI",sans-serif;background:radial-gradient(900px 420px at 0 -10%,rgb(11 110 105/.13),transparent 70%),radial-gradient(800px 420px at 100% -10%,rgb(217 120 40/.1),transparent 70%),var(--bg) fixed;min-height:100vh}
+h1,h2,h3,.num{font-family:Jakarta,sans-serif;letter-spacing:-.012em;margin:0}p{margin:0;color:var(--ink2)}
+h2{font-size:30px;line-height:1.1}h3{font-size:18px}
+header{position:sticky;top:0;z-index:5;margin:6px 16px 0;padding:7px 10px 7px 16px;display:flex;align-items:center;gap:20px;background:rgb(255 255 255/.86);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+header h1{font-size:18px;font-weight:800;flex:1}header h1 span{font:500 13px Inter;letter-spacing:0;color:var(--ink3);margin-left:10px}
+nav{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:13px;border:1px solid var(--line)}
+nav a{color:var(--ink3);font-weight:600;font-size:14px;text-decoration:none;padding:7px 14px;border-radius:10px}nav a.on{background:var(--ours);color:#fff}
+main{padding:9px 16px 8px;max-width:1720px;margin:auto}
+section{display:none}section.on{display:block;animation:in .45s var(--ease)}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+button,select{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:11px;min-height:38px;padding:6px 13px;cursor:pointer;transition:background .2s,transform .1s}
+button:hover{background:var(--oursbg)}button:active{transform:scale(.97)}button.main{background:var(--ours);color:#fff}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #E08B3C;outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+/* live */
+#live.on{display:grid;grid-template-columns:270px 1fr;gap:14px;align-items:start}
+.side{padding:12px;display:grid;gap:7px}.side h3{padding:2px 4px}
+.side>button{display:grid;grid-template-columns:30px 1fr;gap:0 10px;text-align:left;padding:8px 10px;align-items:center;border-radius:13px}
+.side>button i{grid-row:1/3;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 14px Jakarta;background:var(--oursbg);color:var(--ours)}
+.side>button small{font-weight:400;font-size:12.5px;color:var(--ink3);line-height:1.3}
+.side>button.on{background:var(--deep);color:#fff}.side>button.on small{color:#B9D6D3}.side>button.on i{background:rgb(255 255 255/.16);color:#fff}
+#tally{font-size:13px;padding:10px 12px;background:var(--soft);border-radius:13px;color:var(--ink2)}#tally b{color:var(--ink)}
+.stagearea{display:grid;gap:12px}
+#watch{padding:10px 16px;font-size:15.5px;color:var(--ink);display:flex;gap:12px;align-items:center}#watch b{font:700 12px Inter;color:var(--ours);background:var(--oursbg);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.robot{overflow:hidden;--c:var(--paper);--cbg:var(--paperbg)}.robot.ours{--c:var(--ours);--cbg:var(--oursbg)}.robot.old{--c:var(--old);--cbg:#EFE7FA}
+.view{position:relative;aspect-ratio:2.15/1;background:#dfe9ec;overflow:hidden}.view img{width:100%;height:100%;object-fit:cover;display:block}
+.view .who{position:absolute;left:12px;top:12px;background:rgb(255 255 255/.92);border-radius:12px;padding:6px 12px;font-size:12.5px;color:var(--ink2);line-height:1.3}.who b{display:flex;gap:8px;align-items:center;font:700 16px Jakarta;color:var(--ink)}.who b::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.view .state{position:absolute;right:12px;top:12px;font:700 14px Jakarta;padding:7px 14px;border-radius:99px;background:#fff;color:var(--ok)}.state.fell{background:var(--bad);color:#fff}.state.pushed{background:#FFC53D;color:#2b1d00}
+.facts{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line)}
+.facts>div{background:#fff;padding:8px 12px}.facts span{font-size:12px;color:var(--ink3);display:block;line-height:1.3;white-space:nowrap}.facts .num{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap}.facts .num small{font:500 12px Inter;color:var(--ink3);letter-spacing:0}
+.bar{height:5px;border-radius:9px;background:var(--cbg);overflow:hidden;margin:3px 0}.bar i{display:block;height:100%;background:var(--c);border-radius:9px;transition:width .12s linear}
+.dock{padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;justify-content:space-between}.dock span,.dock label{display:block;font-size:12px;color:var(--ink3);margin-bottom:4px;font-weight:500}.dock .g{display:flex;gap:4px}.dock button{padding:6px 10px}.dock select{padding:6px 4px;max-width:128px}
+.live2{display:grid;grid-template-columns:1fr;padding:10px 16px 6px}.live2 .top{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--ink2)}.live2 .top h3{font-size:15px;flex:1}.tabs{display:flex;gap:4px}.tabs button{min-height:30px;padding:3px 11px;font-size:13px}.tabs button.on{background:var(--ours);color:#fff}
+.key{display:inline-flex;gap:6px;align-items:center}.key::before{content:"";width:16px;height:4px;border-radius:3px;background:var(--k)}
+canvas{width:100%;height:140px;display:block}
+/* pages */
+.page{max-width:1240px;margin:auto;display:grid;gap:16px}.lead{font-size:18px;max-width:900px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pad{padding:20px 22px}
+.big{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.big .card{padding:16px 18px}.big .num{font-size:40px;font-weight:800;line-height:1.05}
+.loop{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr 34px 1fr;align-items:stretch}.loop>i{display:grid;place-items:center;color:var(--ours);font:700 24px Jakarta}
+.loop .card{padding:16px}.loop b.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--oursbg);color:var(--ours);font:700 14px Jakarta;margin-bottom:8px}
+dl{display:grid;grid-template-columns:150px 1fr;gap:9px 16px;margin:12px 0 0}dt{font:700 15px Jakarta}dd{margin:0;color:var(--ink2)}
+.bars{display:grid;gap:14px;margin-top:16px}.bars .r{display:grid;grid-template-columns:150px 1fr 74px;gap:14px;align-items:center;font-weight:600}.track{position:relative;height:30px;border-radius:9px;background:var(--soft)}.track i{position:absolute;inset:0 auto 0 0;border-radius:9px;transition:width .7s var(--ease)}.track u{position:absolute;top:50%;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink);border:2px solid #fff;transition:left .7s var(--ease)}.bars .num{font-size:21px;text-align:right}
+table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--ink3)}
+svg text{font:500 12px Inter;fill:var(--ink3)}
+#list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}#list li{background:#E7F6EE;color:#0b4b33;padding:10px 14px;border-radius:12px;font-weight:500}#list li.bad{background:var(--badbg);color:var(--bad)}
+@media(max-width:1000px){#live.on,.pair,.grid2,.grid3,.big,.loop,#list{grid-template-columns:1fr}.loop>i{transform:rotate(90deg)}header{flex-wrap:wrap}}
+</style></head><body>
+<header><h1>Ballbot test bench<span>the paper’s robot against ours</span></h1>
+<nav><a href="#live">Live test</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#checks">Test cases</a></nav></header>
+<main>
+<section id="live">
+<div class="card side" id="tests"><h3>1. Pick a test</h3></div>
+<div class="stagearea">
+<div class="card" id="watch" aria-live="polite"><b>What to watch</b><span>Loading both robots…</span></div>
+<div class="pair">
+<div class="card robot" id="b0"><div class="view"><img id="f0" alt="Live view of the paper's robot"><div class="who"><b>Paper’s robot</b>2 depth cameras, one direction</div><div class="state" id="s0">…</div></div><div class="facts" id="r0"></div></div>
+<div class="card robot ours" id="b1"><div class="view"><img id="f1" alt="Live view of our robot"><div class="who"><b id="ourname">Our robot</b><span id="oursub">No cameras, any direction</span></div><div class="state" id="s1">…</div></div><div class="facts" id="r1"></div></div>
+</div>
+<div class="card dock">
+<div><span>2. Push both (space)</span><div class="g"><button data-push="10">10 N</button><button data-push="20">20 N</button><button data-push="30">30 N</button></div></div>
+<div><span>3. Steer ours (arrows)</span><div class="g"><button data-steer="180" aria-label="left">←</button><button data-steer="90" aria-label="forward">↑</button><button data-steer="270" aria-label="back">↓</button><button data-steer="0" aria-label="right">→</button></div></div>
+<div><label for="eyes">Paper’s cameras</label><select id="eyes"><option value="real">Normal</option><option value="frozen">Frozen picture</option><option value="zero">Covered (blank)</option></select></div>
+<div><label for="agent">Our robot</label><select id="agent"></select></div>
+<div><span id="ground">Ground</span><div class="g"><button id="next">New ground</button><button id="again">Restart</button><button id="pause" class="main">Pause</button></div></div>
+</div>
+<div class="card live2"><div class="top"><h3>Live chart</h3><span class="key" style="--k:var(--paper)">Paper’s</span><span class="key" style="--k:var(--ours)" id="ourkey">Ours</span><div class="tabs" id="tabs"></div></div><canvas id="chart"></canvas></div>
+</div>
+</section>
+<section id="how"><div class="page">
+<h2>How the robot thinks, 500 times a second</h2>
+<div class="loop">
+<div class="card"><b class="n">1</b><h3>It senses</h3><p>Tilt, turning speed, speed, wheel speeds, its last action and where to go: 17 numbers. The paper’s robot gets 56, because it also has two cameras.</p></div><i>→</i>
+<div class="card"><b class="n">2</b><h3>The network decides</h3><p>A small neural network with 4 layers of 128. This is the agent. PPO trained it.</p></div><i>→</i>
+<div class="card"><b class="n">3</b><h3>Three wheels turn</h3><p>The action is 3 numbers from −1 to 1, one torque for each wheel on the ball.</p></div><i>→</i>
+<div class="card"><b class="n">4</b><h3>It gets points</h3><p>0.02 for staying up, a bit more for speed the right way, a bit less for using the motors.</p></div>
+</div>
+<div class="grid2">
+<div class="card pad"><h3>What the live numbers mean</h3><dl>
+<dt>Time</dt><dd>Seconds since the start. Our tests last 8 seconds.</dd>
+<dt>Score</dt><dd>All points so far. A full 8 seconds gives about 85. In the live test it keeps growing after that.</dd>
+<dt>Tilt</dt><dd>How far it leans. At 20° we count it as a fall.</dd>
+<dt>Speed</dt><dd>Metres per second towards the red arrow. Negative means the wrong way.</dd>
+<dt>Turned</dt><dd>How far it has spun around itself. This is what made our old robots fall.</dd></dl></div>
+<div class="card pad"><h3>What the test numbers mean</h3><dl>
+<dt>Stayed up</dt><dd>Share of runs without a fall in 8 seconds.</dd>
+<dt>After a push</dt><dd>Share still up after one push of 0.1 seconds. The robot weighs about 4 kg, so 20 newtons is about half its weight.</dd>
+<dt>Copy</dt><dd>We trained each version 6 times. One training can be lucky, so we show all of them.</dd>
+<dt>Ground</dt><dd>Each number is a different random bumpy field. We practised on 0 to 59 and tested on 7000 to 7039.</dd>
+<dt>Fast, steady</dt><dd>Same robot, different look-ahead: about 0.4 and 1 second (γ = 0.995 and 0.998).</dd></dl></div>
+</div></div></section>
+<section id="results"><div class="page">
+<div><h2>Ours matches the paper’s robot, without cameras</h2><p class="lead" style="margin-top:8px">Final test on 40 new grounds that no version of ours had seen. The paper’s robot still has the higher average score: when it falls, it falls late. Ours nearly always fall in the first 2 seconds.</p></div>
+<div class="big" id="cards"></div>
+<div class="card pad"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><h3 style="flex:1">Compare the robots</h3><div class="tabs" id="rtabs"></div></div><div class="bars" id="bars"></div><p id="rnote" style="margin-top:14px"></p></div>
+<div class="grid2">
+<div class="card pad"><h3>What our fix did</h3><svg id="fix" viewBox="0 0 560 270"></svg><p>Share of runs still up, second by second. Late falls (after 4 seconds): 24 before, 1 after, in 120 runs each.</p></div>
+<div class="card pad"><h3>Why the old version fell</h3><svg id="turn" viewBox="0 0 560 270"></svg><p>How far it turned. Old version purple, fixed one teal, ✕ is a fall. The fixed robot turns too, but it no longer matters.</p></div>
+<div class="card pad"><h3>The paper’s robot needs its cameras</h3><div class="bars" id="cams"></div><p style="margin-top:12px">An early test, 20 runs each. We removed the wheel fix in the last row to show that it is needed.</p></div>
+<div class="card pad"><h3>Ours in four directions</h3><div id="dirs"></div><p style="margin-top:12px">Stayed up, 240 runs in each cell. The paper’s robot can only drive ahead.</p></div>
+</div>
+<div class="card pad" style="overflow-x:auto"><h3>Every robot, every copy</h3><div id="final"></div></div>
+</div></section>
+<section id="checks"><div class="page">
+<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><div style="flex:1"><h2>Test cases</h2><p class="lead" style="margin-top:6px">They check that our simulator matches the authors’ code, and that our additions work.</p></div><button class="main" id="runtests" style="min-height:48px;padding:0 24px;font-size:16px">Run all test cases</button></div>
+<p id="summary" aria-live="polite" style="font-size:17px;font-weight:600"></p><ul id="list"></ul>
+</div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i), post=(u,d={})=>fetch(u,{method:"POST",body:JSON.stringify(d)}), css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+let state={}, ground=4001, history=[[],[]], run=-1, tally={}, testName="", nextName="", counted=[0,0];
+const TESTS=[
+ ["Just drive","Same ground, no trouble",{},"Both start on the same bumpy ground and follow the red arrow. Who stays up? Who is faster?"],
+ ["Cover the cameras","The paper’s robot goes blind",{eyes:"zero"},"The paper’s robot now sees nothing. It fell in 20 of 20 of our tests like this. Ours never had cameras."],
+ ["Small push, 10 N","Both pushed after 2 s",{agent:"steady_s0",plan:{push:10}},"After 2 seconds both get the same push from the same side. Look for the yellow arrow and the jump in tilt."],
+ ["Hard push, 20 N","About half its weight",{agent:"steady_s0",plan:{push:20}},"In our final test the paper’s robot stayed up in 55% of runs with this push, our steady one in 66%. Try it a few times."],
+ ["Change direction","Turn right after 2 s",{plan:{steer:0}},"Ours is told to turn right and does it. The paper’s robot cannot be told: it learned only one direction."],
+ ["Ours before the fix","Watch “turned”",{agent:"robust_s1",ground:4006},"Our worst old copy. It senses relative to the room, slowly spins, then falls. This is the problem we solved."]];
+const say=t=>$("watch").lastElementChild.textContent=t;
+function start(extra={},text,name){
+ const d={do:"start",ground,eyes:"real",agent:"fast_s0",plan:{},...extra};
+ $("eyes").value=d.eyes;$("agent").value=d.agent;nextName=name||"Your own test";post("/do",d);if(text)say(text);
+}
+const mark=b=>document.querySelectorAll("#tests button").forEach(x=>x.classList.toggle("on",x===b));
+TESTS.forEach(([name,sub,extra,text],i)=>{const b=document.createElement("button");b.innerHTML=`<i>${i+1}</i>${name}<small>${sub}</small>`;b.onclick=()=>{mark(b);if(!extra.ground&&ground==4006&&state.agent=="robust_s1")ground=4001;ground=extra.ground??ground;start(extra,text,name)};$("tests").append(b)});
+$("tests").insertAdjacentHTML("beforeend",'<div id="tally"><b>Score board</b><br>Counts your runs here. A run counts after 8 seconds or a fall.</div>');
+for(const [k,n] of [["fast","Fast"],["steady","Steady"],["own","Stage 1"]])for(let i=0;i<6;i++)$("agent").add(new Option(`${n}, copy ${i+1}`,`${k}_s${i}`));
+$("agent").add(new Option("Before the fix, copy 2","robust_s1"));$("agent").value="fast_s0";
+const custom=text=>{mark();start({eyes:$("eyes").value,agent:$("agent").value},text)};
+$("eyes").onchange=$("agent").onchange=()=>custom("Your own test. Push and steer with the buttons below the robots.");
+$("next").onclick=()=>{ground++;custom("New ground, the same for both robots.")};
+$("again").onclick=()=>{const b=document.querySelector("#tests button.on");b?b.click():custom("Same ground again.")};
+$("pause").onclick=()=>post("/do",{do:"pause"});
+const push=n=>post("/do",{do:"push",newtons:n}), steer=d=>post("/do",{do:"steer",degrees:d});
+document.querySelectorAll("[data-push]").forEach(b=>b.onclick=()=>push(+b.dataset.push));
+document.querySelectorAll("[data-steer]").forEach(b=>b.onclick=()=>steer(+b.dataset.steer));
+const live=()=>!location.hash||location.hash=="#live";
+addEventListener("keydown",e=>{
+ if(!live()||e.target.tagName=="SELECT")return;
+ const a={ArrowRight:0,ArrowUp:90,ArrowLeft:180,ArrowDown:270}[e.key];
+ if(a!==undefined){steer(a);e.preventDefault()}
+ if(e.key==" "){push(10);e.preventDefault()}
+});
+addEventListener("keyup",e=>{if(e.key==" "&&e.target.tagName=="BUTTON")e.preventDefault()});
+/* live chart */
+const SERIES={tilt:["Tilt",0,22,"°"],speed:["Speed",-.2,.6," m/s"],score:["Score",0,90,""]};let shown="tilt";
+for(const k in SERIES){const b=document.createElement("button");b.textContent=SERIES[k][0];b.onclick=()=>{shown=k;[...$("tabs").children].forEach(x=>x.classList.toggle("on",x==b));draw()};if(k==shown)b.className="on";$("tabs").append(b)}
+function draw(){
+ const c=$("chart"),W=c.width=c.clientWidth*devicePixelRatio,H=c.height=140*devicePixelRatio,g=c.getContext("2d"),q=devicePixelRatio;
+ const end=Math.max(8,...history.map(h=>h.length?h.at(-1).time:0)),from=Math.max(0,end-16);let [,lo,hi,unit]=SERIES[shown];
+ if(shown=="score")hi=Math.max(90,...history.flat().map(p=>p.score*1.05));
+ const X=t=>38*q+(t-from)/(end-from)*(W-50*q),Y=v=>H-16*q-(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo)*(H-26*q);
+ g.font=`${11*q}px Inter`;g.fillStyle="#5C6E72";g.lineWidth=q;g.strokeStyle="rgb(16 50 52/.12)";
+ for(const v of shown=="tilt"?[0,10,20]:shown=="speed"?[0,.25,.5]:[0,hi/2,hi]){g.beginPath();g.moveTo(X(from),Y(v));g.lineTo(W,Y(v));g.stroke();g.textAlign="right";g.fillText(shown=="score"?Math.round(v):v,32*q,Y(v)+4*q)}
+ g.textAlign="center";for(let t=Math.ceil(from);t<=end;t+=2)g.fillText(t+" s",X(t),H-2*q);
+ if(shown=="tilt"){g.setLineDash([6*q,5*q]);g.strokeStyle="#C4320A";g.beginPath();g.moveTo(X(from),Y(20));g.lineTo(W,Y(20));g.stroke();g.setLineDash([]);g.fillStyle="#C4320A";g.textAlign="right";g.fillText("fall",W-4*q,Y(20)+12*q)}
+ history.forEach((h,i)=>{g.strokeStyle=i?(state.agent=="robust_s1"?css("--old"):css("--ours")):css("--paper");g.lineWidth=2.4*q;g.lineJoin="round";g.beginPath();h.filter(p=>p.time>=from).forEach((p,j)=>j?g.lineTo(X(p.time),Y(p[shown])):g.moveTo(X(p.time),Y(p[shown])));g.stroke();
+  const l=h.at(-1);if(l&&l.state=="fell"){g.font=`700 ${16*q}px Jakarta`;g.fillStyle=g.strokeStyle;g.textAlign="center";g.fillText("✕",X(l.time),Y(l[shown])+6*q);g.font=`${11*q}px Inter`}});
+}
+const words={driving:"Driving",fell:"Fell",edge:"Reached the edge"};
+function count(){
+ state.robots.forEach((r,i)=>{if(counted[i]==state.run||r.state!="fell"&&r.time<8)return;counted[i]=state.run;const t=tally[testName]??=[[0,0],[0,0]];t[i][1]++;t[i][0]+=r.state!="fell"});
+ const e=Object.entries(tally);if(e.length)$("tally").innerHTML="<b>Score board: stayed up</b><br>"+e.map(([n,t])=>`${n}: paper’s <b>${t[0][0]}/${t[0][1]}</b>, ours <b>${t[1][0]}/${t[1][1]}</b>`).join("<br>");
+}
+async function tick(){
+ try{state=await(await fetch("/state")).json()}catch{say("The app has stopped. Start it again and reload this page.");return setTimeout(tick,2000)}
+ if(state.ready&&live()){
+  if($("watch").textContent.includes("Loading"))say("Ready. Pick a test on the left.");
+  if(run!=state.run){if(run<0)counted=[state.run,state.run];run=state.run;testName=nextName;history=[[],[]]}
+  state.robots.forEach((r,i)=>{
+   const h=history[i];if(!h.length||h.at(-1).time<r.time)h.push(r);else if(h.at(-1).time==r.time)h[h.length-1]=r;
+   $("r"+i).innerHTML=`<div><span>Time</span><div class="num">${r.time.toFixed(1)} <small>s</small></div><span>a test is 8 s</span></div><div><span>Score</span><div class="num">${r.score.toFixed(1)}</div><span>85 is full</span></div><div><span>Tilt</span><div class="num">${r.tilt.toFixed(1)}°</div><div class="bar"><i style="width:${Math.min(100,r.tilt*5)}%"></i></div><span>falls at 20°</span></div><div><span>Speed</span><div class="num">${r.speed.toFixed(2)} <small>m/s</small></div><span>to the arrow</span></div><div><span>Turned</span><div class="num">${r.turned}°</div><span>drove ${r.driven.toFixed(1)} m</span></div>`;
+   const s=$("s"+i);s.textContent=r.pushed?"Pushed!":words[r.state];s.className="state "+(r.pushed?"pushed":r.state);
+   const img=new Image();img.onload=()=>$("f"+i).src=img.src;img.src=`/frame/${i}?${Date.now()}`;
+  });
+  count();draw();
+  const old=state.agent=="robust_s1";$("b1").classList.toggle("old",old);$("ourkey").style.setProperty("--k",old?"var(--old)":"var(--ours)");
+  $("ourname").textContent=old?"Ours, before the fix":"Our robot: "+{fast:"fast",steady:"steady",own:"stage 1"}[state.agent.split("_")[0]];
+  $("oursub").textContent=old?"Senses relative to the room":"No cameras, any direction";
+  $("ground").textContent="Ground "+state.ground;$("pause").textContent=state.playing?"Pause":"Play";
+ }
+ setTimeout(tick,live()?60:1500);
+}
+/* results */
+const KIND={authors:["Paper’s robot","var(--paper)"],own:["Ours, stage 1","#7FB8B3"],fast:["Ours, fast","#1C9A92"],steady:["Ours, steady","var(--ours)"]};
+const even=v=>{const f=Math.floor(v);return Math.abs(v-f-.5)<.05?(f%2?f+1:f):Math.round(v)};
+const METRICS={up:["Stayed up",100,v=>even(v)+"%","Share of runs without a fall in 8 seconds. This is the most important number."],score:["Score",100,v=>v.toFixed(1),"Average points per run. About 85 is a full, good run. The paper’s robot is ahead here, because its falls come late."],speed:["Speed",.25,v=>v.toFixed(2),"Metres per second in the wanted direction. The steady version is slower than the paper’s robot."],push20:["After 20 N push",100,v=>even(v)+"%","Share still up after one push of about half its weight."],push30:["After 30 N push",100,v=>even(v)+"%","At 30 newtons nearly every robot falls, ours too."]};
+let D;
+function bars(k){const [,max,f,note]=METRICS[k];$("rnote").textContent=note+" Dots are the 6 separately trained copies. 40 runs for the paper’s robot, 240 for each of ours.";
+ $("bars").innerHTML=Object.entries(KIND).map(([id,[n,c]])=>{const rs=D.final.filter(r=>r.kind==id),v=D.average[id][k];return `<div class="r"><span>${n}</span><div class="track"><i style="width:${v/max*100}%;background:${c}"></i>${id=="authors"?"":rs.map((r,i)=>`<u style="left:${r[k]/max*100}%;top:${50+[0,-32,32,0,-32,32][i]}%"></u>`).join("")}</div><div class="num">${f(v)}</div></div>`}).join("")}
+function axes(x1,xl,y1,yl){const X=v=>44+v/x1*500,Y=v=>236-v/y1*216;let s="";for(let i=0;i<=4;i++){const v=y1*i/4;s+=`<line x1="44" x2="544" y1="${Y(v)}" y2="${Y(v)}" stroke="rgb(16 50 52/.1)"/><text x="38" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}${yl}</text>`}for(let i=0;i<=4;i++)s+=`<text x="${X(x1*i/4)}" y="254" text-anchor="middle">${x1*i/4}${xl}</text>`;return [X,Y,s]}
+const line=(p,c,w)=>`<polyline points="${p.map(a=>a.join()).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+async function results(){
+ if(D)return;D=await(await fetch("/data")).json();const a=D.average;
+ $("cards").innerHTML=[["steady","up","Ours (steady) stayed up"],["fast","up","Ours (fast) stayed up"],["authors","up","Paper’s robot stayed up"]].map(([k,m,t])=>`<div class="card"><div class="num" style="color:${KIND[k][1]}">${METRICS[m][2](a[k][m])}</div><p>${t}</p></div>`).join("")+`<div class="card"><div class="num">${a.authors.score.toFixed(0)} : ${a.fast.score.toFixed(0)}</div><p>Score, paper’s robot against ours</p></div>`;
+ for(const k in METRICS){const b=document.createElement("button");b.textContent=METRICS[k][0];b.onclick=()=>{[...$("rtabs").children].forEach(x=>x.classList.toggle("on",x==b));bars(k)};if(k=="up")b.className="on";$("rtabs").append(b)}bars("up");
+ let [X,Y,s]=axes(8," s",100,"%");for(const [k,c,n] of [["robust","var(--old)","before"],["own","var(--ours)","after"]]){const u=D.fix[k].up;s+=line(u.map((v,i)=>[X(i/10),Y(v)]),c,4)+`<text x="540" y="${Y(u.at(-1))+(k=="own"?-9:24)}" text-anchor="end" style="font:700 15px Jakarta;fill:${c}">${n}: ${Math.round(u.at(-1))}%</text>`}$("fix").innerHTML=s;
+ const all=Object.values(D.turning).flat().flatMap(r=>r.turn.map(Math.abs));[X,Y,s]=axes(8," s",Math.ceil(Math.max(...all)/60)*60,"°");for(const [k,c] of [["robust_s1","var(--old)"],["own_s1","var(--ours)"]])for(const r of D.turning[k]){const p=r.turn.map((v,i)=>[X(i==r.turn.length-1?r.end:i/10),Y(Math.abs(v))]);s+=line(p,c,1.6);if(r.fell)s+=`<text x="${p.at(-1)[0]}" y="${p.at(-1)[1]+5}" text-anchor="middle" style="font:800 15px Jakarta;fill:var(--ink)">✕</text>`}$("turn").innerHTML=s;
+ $("cams").innerHTML=[["Cameras normal","normal"],["Picture frozen","frozen"],["Cameras covered","blank"],["Without wheel fix","nofix"]].map(([n,k])=>`<div class="r"><span>${n}</span><div class="track"><i style="width:${D.cameras[k]}%;background:var(--paper)"></i></div><div class="num">${D.cameras[k]}%</div></div>`).join("");
+ $("dirs").innerHTML="<table><tr><th></th><th>Ahead</th><th>Right</th><th>Left</th><th>Back</th></tr>"+["fast","steady"].map(k=>`<tr><td>${KIND[k][0]}</td>${["ahead","right","left","back"].map(d=>`<td>${even(D.directions[k][d])}%</td>`).join("")}</tr>`).join("")+"</table>";
+ $("final").innerHTML="<table><tr><th>Robot</th><th>Stayed up</th><th>Score</th><th>Speed, m/s</th><th>After 20 N</th><th>After 30 N</th></tr>"+D.final.map(r=>`<tr><td>${KIND[r.kind][0]}${r.kind=="authors"?"":", copy "+(+r.id.at(-1)+1)}</td><td>${Math.round(r.up*r.runs/100)} of ${r.runs}</td><td>${r.score.toFixed(1)}</td><td>${r.speed.toFixed(3)}</td><td>${Math.round(r.push20*r.runs/100)} of ${r.runs}</td><td>${Math.round(r.push30*r.runs/100)} of ${r.runs}</td></tr>`).join("")+"</table>";
+}
+async function checks(){
+ const c=await(await fetch("/checks")).json();
+ const seen=c.lines.map(l=>l.match(/::test_(\S+) (PASSED|FAILED|ERROR)/)).filter(Boolean);
+ $("list").replaceChildren(...seen.map(m=>{const li=document.createElement("li");li.className=m[2]=="PASSED"?"":"bad";li.textContent=(m[2]=="PASSED"?"✓ ":"✕ ")+m[1].replaceAll("_"," ").replace("["," (").replace("]",")");return li}));
+ $("runtests").disabled=c.running;
+ const ok=seen.filter(m=>m[2]=="PASSED").length;
+ $("summary").textContent=c.running?`Running… ${ok} passed so far. This takes up to a minute.`:c.lines.length?`Finished: ${ok} of ${seen.length} passed.`+(seen.length?"":" "+c.lines.slice(-2).join(" ")):"Press the button to run them live.";
+ if(c.running)setTimeout(checks,700);
+}
+$("runtests").onclick=async()=>{await post("/checks");checks()};
+function show(){const id=(location.hash||"#live").slice(1);
+ document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==id));
+ document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash=="#"+id));
+ scrollTo(0,0);if(id=="results")results();if(id=="checks")checks()}
+addEventListener("hashchange",show);show();tick();
+</script></body></html>

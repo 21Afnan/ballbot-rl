@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.stl binary
+*.zip binary
+*.npz binary
+*.png binary
+*.gif binary
+*.woff2 binary
+official/** -text
