@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 270" role="img" aria-label="Dure Adan">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#062e2d"/><stop offset="1" stop-color="#0b6e69"/></linearGradient></defs>
+<style>.r{animation:s 9s linear infinite;transform-origin:130px 108px}@keyframes s{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.r{animation:none}}</style>
+<rect width="260" height="270" rx="20" fill="url(#g)"/>
+<circle class="r" cx="130" cy="108" r="66" fill="none" stroke="#8fc7ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="104 34.2"/>
+<circle cx="130" cy="108" r="53" fill="#8fc7ff"/>
+<text x="130" y="124" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="44" font-weight="800" fill="#062e2d">DA</text>
+<text x="130" y="230" text-anchor="middle" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="29" font-weight="700" fill="#fff">Dure Adan</text>
+</svg>

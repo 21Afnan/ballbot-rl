@@ -177,14 +177,15 @@ ballbot-rl/
 
 Semester project in Reinforcement Learning, BS Artificial Intelligence.
 
-<table>
+<table align="center">
 <tr>
-<td align="center" width="200"><a href="https://github.com/21Afnan"><img src="https://github.com/21Afnan.png?size=160" width="80" alt="Afnan Shoukat on GitHub"></a><br><b>Afnan Shoukat</b><br><a href="https://github.com/21Afnan">GitHub</a> · <a href="https://www.linkedin.com/in/afnanshoukat">LinkedIn</a></td>
-<td align="center" width="200"><a href="https://github.com/fewgets"><img src="https://github.com/fewgets.png?size=160" width="80" alt="Usama Shahid on GitHub"></a><br><b>Usama Shahid</b><br><a href="https://github.com/fewgets">GitHub</a> · <a href="https://www.linkedin.com/in/-usamashahid/">LinkedIn</a></td>
+<td align="center" valign="top"><a href="https://github.com/21Afnan"><img src="docs/team/afnan.svg" width="130" alt="Afnan Shoukat"></a><br><a href="https://github.com/21Afnan"><img src="docs/team/github.svg" width="130" alt="GitHub"></a><br><a href="https://www.linkedin.com/in/afnanshoukat"><img src="docs/team/linkedin.svg" width="130" alt="LinkedIn"></a></td>
+<td align="center" valign="top"><a href="https://github.com/fewgets"><img src="docs/team/usama.svg" width="130" alt="Usama Shahid"></a><br><a href="https://github.com/fewgets"><img src="docs/team/github.svg" width="130" alt="GitHub"></a><br><a href="https://www.linkedin.com/in/-usamashahid/"><img src="docs/team/linkedin.svg" width="130" alt="LinkedIn"></a></td>
+<td align="center" valign="top"><img src="docs/team/salman.svg" width="130" alt="Salman Khan"></td>
+<td align="center" valign="top"><img src="docs/team/hina.svg" width="130" alt="Hina Tanveer"></td>
+<td align="center" valign="top"><img src="docs/team/dure-adan.svg" width="130" alt="Dure Adan"></td>
 </tr>
 </table>
-
-With **Salman Khan**, **Hina Tanveer** and **Dure Adan**.
 
 ## Citation
 
