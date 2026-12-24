@@ -181,9 +181,9 @@ Semester project in Reinforcement Learning, BS Artificial Intelligence.
 <tr>
 <td align="center" valign="top"><a href="https://github.com/21Afnan"><img src="docs/team/afnan.svg" width="130" alt="Afnan Shoukat"></a><br><a href="https://github.com/21Afnan"><img src="docs/team/github.svg" width="130" alt="GitHub"></a><br><a href="https://www.linkedin.com/in/afnanshoukat"><img src="docs/team/linkedin.svg" width="130" alt="LinkedIn"></a></td>
 <td align="center" valign="top"><a href="https://github.com/fewgets"><img src="docs/team/usama.svg" width="130" alt="Usama Shahid"></a><br><a href="https://github.com/fewgets"><img src="docs/team/github.svg" width="130" alt="GitHub"></a><br><a href="https://www.linkedin.com/in/-usamashahid/"><img src="docs/team/linkedin.svg" width="130" alt="LinkedIn"></a></td>
+<td align="center" valign="top"><a href="https://github.com/dureadannoor-123"><img src="docs/team/dure-adan.svg" width="130" alt="Dure Adan Noor"></a><br><a href="https://github.com/dureadannoor-123"><img src="docs/team/github.svg" width="130" alt="GitHub"></a><br><a href="https://www.linkedin.com/in/dure-adan-noor-29b01b2b5"><img src="docs/team/linkedin.svg" width="130" alt="LinkedIn"></a></td>
 <td align="center" valign="top"><img src="docs/team/salman.svg" width="130" alt="Salman Khan"></td>
 <td align="center" valign="top"><img src="docs/team/hina.svg" width="130" alt="Hina Tanveer"></td>
-<td align="center" valign="top"><img src="docs/team/dure-adan.svg" width="130" alt="Dure Adan"></td>
 </tr>
 </table>
 
